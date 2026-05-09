@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Yarışması</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div id="top-nav" class="hidden" style="width: auto; display: flex; justify-content: flex-start; gap: 5px; align-items: center;">
+            <button id="main-menu-btn" onclick="showScreen('menu-screen')">Ana Menü</button>
+        </div>
+    </header>
+
+    <!-- MAIN MENU -->
+    <main id="menu-screen" class="screen" style="justify-content: center; align-items: center; gap: 5%; flex-direction: column;">
+        <div class="menu-container glass-panel" style="margin: 0; max-width: 500px; width: 100%;">
+            <button class="menu-btn mod-btn" onclick="showScreen('mod-setup-screen'); renderModSetup();">Moderatör Ol (Oda Kur)</button>
+            <button class="menu-btn player-btn" onclick="showScreen('player-setup-screen')" style="border-color: #D53E0F; color: #D53E0F;">Yarışmacı Ekranına Git</button>
+        </div>
+        <div class="menu-container glass-panel" style="margin: 0; max-width: 500px; width: 100%;">
+            <button class="menu-btn" onclick="showScreen('create-screen'); initCreator();">Yeni Yarışma Hazırla</button>
+            <button class="menu-btn" onclick="showScreen('manage-screen'); renderManageList();">Yarışmaları Yönet</button>
+        </div>
+    </main>
+
+    <!-- TOURNAMENT CREATOR -->
+    <main id="create-screen" class="screen hidden">
+        <h2 class="section-title">Yeni Yarışma Oluştur</h2>
+        
+        <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem; border-color: var(--correct-color);">
+            <h3 style="margin-bottom: 15px; color: var(--correct-color);">Otomatik Yarışma Üret (1 Tıkla Hazırla)</h3>
+            <p style="margin-bottom: 15px; color: rgba(255,255,255,0.7);">Geniş havuzdan rastgele 4 etaplık bir yarışma çekmek için konu seçin:</p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                <button onclick="generateRandomTournament('Genel Kültür')" style="background-color: #21867a;">Genel Kültür</button>
+                <button onclick="generateRandomTournament('Futbol')" style="background-color: #21867a;">Futbol</button>
+                <button onclick="generateRandomTournament('Sinema')" style="background-color: #21867a;">Sinema</button>
+                <button onclick="generateRandomTournament('Oyun')" style="background-color: #21867a;">Oyun</button>
+                <button onclick="generateRandomTournament('Dizi')" style="background-color: #21867a;">Dizi</button>
+                <button onclick="generateRandomTournament('Spor')" style="background-color: #21867a;">Spor</button>
+            </div>
+            <p id="auto-generate-status" style="margin-top: 15px; font-weight: bold; color: var(--correct-color); display: none;">Yarışma Başarıyla Oluşturuldu ve Kaydedildi!</p>
+        </div>
+
+        <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+            <input type="text" id="tourney-name" placeholder="Manuel Yarışma Adı (Örn: Yılbaşı Özel)" required class="big-input">
+        </div>
+        
+        <div id="creator-form-container">
+            <!-- JavaScript ile dinamik form üretilecek -->
+        </div>
+        
+        <button class="save-btn" onclick="saveTournament()">Yarışmayı Kaydet</button>
+    </main>
+
+    <!-- TOURNAMENT MANAGER -->
+    <main id="manage-screen" class="screen hidden">
+        <h2 class="section-title">Kayıtlı Yarışmalar</h2>
+        <div id="tourney-list" class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;"></div>
+        <div class="import-export glass-panel" style="padding: 2rem;">
+            <button onclick="exportTournaments()">Tümünü Dışa Aktar (.json)</button>
+            <input type="file" id="import-file" accept=".json" onchange="importTournaments(event)" style="display:none">
+            <button class="player-btn" onclick="document.getElementById('import-file').click()">İçeri Aktar (.json)</button>
+        </div>
+    </main>
+
+    <!-- MODERATOR SETUP SCREEN -->
+    <main id="mod-setup-screen" class="screen hidden">
+        <h2 class="section-title">Moderatör Paneli</h2>
+        <div class="setup-box glass-panel">
+            <h3>1. Yarışma Seç</h3>
+            <select id="mod-tourney-select" class="big-input"></select>
+            
+            <h3 style="margin-top: 1.5rem;">2. Takım İsimlerini Belirle</h3>
+            <input type="text" id="t1-name-input" value="Takım 1" placeholder="1. Takım Adı" class="big-input">
+            <input type="text" id="t2-name-input" value="Takım 2" placeholder="2. Takım Adı" class="big-input">
+            
+            <h3 style="margin-top: 1.5rem;">3. Oda Kur</h3>
+            <button class="mod-btn" onclick="hostRoom()" style="width: 100%; font-size: 1.2rem; padding: 15px;">Odayı Oluştur</button>
+            
+            <div id="host-info" class="hidden" style="margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                <p style="font-size: 1.2rem;">Oda Kodunuz:</p>
+                <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 15px 0 25px 0;">
+                    <h1 id="room-code" class="glow-text" style="margin: 0; font-size: 4rem;">...</h1>
+                    <button onclick="copyRoomCode()" id="copy-btn" class="icon-btn icon-btn-50" style="background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); border-radius: 8px;" title="Kodu Kopyala">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M6 11C6 8.17157 6 6.75736 6.87868 5.87868C7.75736 5 9.17157 5 12 5H15C17.8284 5 19.2426 5 20.1213 5.87868C21 6.75736 21 8.17157 21 11V16C21 18.8284 21 20.2426 20.1213 21.1213C19.2426 22 17.8284 22 15 22H12C9.17157 22 7.75736 22 6.87868 21.1213C6 20.2426 6 18.8284 6 16V11Z"/>
+                            <path d="M6 19C4.34315 19 3 17.6569 3 16V10C3 6.22876 3 4.34315 4.17157 3.17157C5.34315 2 7.22876 2 11 2H15C16.6569 2 18 3.34315 18 5"/>
+                        </svg>
+                    </button>
+                </div>
+                <p>Yarışmacı ekranının bu kod ile bağlanmasını bekleyin.</p>
+                <div id="host-status" class="status-waiting" style="margin-top: 1rem; font-size: 1.2rem;">Bağlantı Bekleniyor...</div>
+                <button id="start-game-btn" class="hidden save-btn" onclick="startGame()">Oyunu Başlat</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ROOM LOBBY SCREEN -->
+    <main id="room-lobby-screen" class="screen hidden">
+        <h2 class="section-title">Oda Bekleme Odası</h2>
+        <div class="setup-box glass-panel">
+            <div style="text-align: center;">
+                <p style="font-size: 1.1rem; margin-bottom: 1rem;">Oda Kodu:</p>
+                <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 15px 0 25px 0;">
+                    <h1 id="lobby-room-code" class="glow-text" style="margin: 0; font-size: 4rem;">...</h1>
+                    <button onclick="copyRoomCode()" id="lobby-copy-btn" class="icon-btn icon-btn-50" style="background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); border-radius: 8px;" title="Kodu Kopyala">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M6 11C6 8.17157 6 6.75736 6.87868 5.87868C7.75736 5 9.17157 5 12 5H15C17.8284 5 19.2426 5 20.1213 5.87868C21 6.75736 21 8.17157 21 11V16C21 18.8284 21 20.2426 20.1213 21.1213C19.2426 22 17.8284 22 15 22H12C9.17157 22 7.75736 22 6.87868 21.1213C6 20.2426 6 18.8284 6 16V11Z"/>
+                            <path d="M6 19C4.34315 19 3 17.6569 3 16V10C3 6.22876 3 4.34315 4.17157 3.17157C5.34315 2 7.22876 2 11 2H15C16.6569 2 18 3.34315 18 5"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem; text-align: center;">Katılımcılar</h3>
+            <div id="lobby-members-list" style="margin-top: 1.5rem;">
+                <div class="lobby-member">
+                    <span>Moderatör</span>
+                    <span id="lobby-mod-status" class="status-connected" style="font-size: 1rem;">Bağlandı</span>
+                </div>
+                <div class="lobby-member">
+                    <span>Yarışmacı</span>
+                    <span id="lobby-player-status" class="status-waiting" style="font-size: 1rem;">Bekleniyor</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p id="lobby-status-message" style="font-size: 1.1rem; margin: 0 0 1.5rem 0; color: rgba(255,255,255,0.7);">Yarışmacının bağlanmasını bekleniyor...</p>
+                <button id="lobby-start-btn" class="hidden save-btn" onclick="startGameFromLobby()">Oyunu Başlat</button>
+                <button onclick="skipLobbyScreen()" style="margin-top: 10px;">Lobi Ekranını Atla</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- CONTESTANT SETUP SCREEN -->
+    <main id="player-setup-screen" class="screen hidden">
+        <h2 class="section-title">Yarışmacı Ekranı</h2>
+        <div class="setup-box glass-panel">
+            <h3>Odaya Bağlan</h3>
+            <input type="text" id="join-code" placeholder="Oda Kodunu Giriniz" class="big-input" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+            <button class="player-btn" onclick="joinRoom()" style="width: 100%; font-size: 1.2rem; padding: 15px;">Bağlan</button>
+            <p id="player-status" class="status-waiting hidden" style="margin-top: 1rem; font-size: 1.2rem;">Bağlanılıyor...</p>
+        </div>
+    </main>
+
+    <!-- MODERATOR IN-GAME SCREEN -->
+    <main id="mod-game-screen" class="screen hidden">
+        <div class="room-info-header">
+            <div class="room-info-content">
+                <span class="room-code-label">Oda:</span>
+                <span id="mod-room-code" class="room-code-display">...</span>
+                <button onclick="copyGameRoomCode()" class="room-copy-btn icon-btn icon-btn-40" title="Kodu Kopyala">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6 11C6 8.17157 6 6.75736 6.87868 5.87868C7.75736 5 9.17157 5 12 5H15C17.8284 5 19.2426 5 20.1213 5.87868C21 6.75736 21 8.17157 21 11V16C21 18.8284 21 20.2426 20.1213 21.1213C19.2426 22 17.8284 22 15 22H12C9.17157 22 7.75736 22 6.87868 21.1213C6 20.2426 6 18.8284 6 16V11Z"/>
+                        <path d="M6 19C4.34315 19 3 17.6569 3 16V10C3 6.22876 3 4.34315 4.17157 3.17157C5.34315 2 7.22876 2 11 2H15C16.6569 2 18 3.34315 18 5"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="connection-status">
+                <span id="mod-connection-indicator" class="status-dot connected"></span>
+                <span id="mod-connection-text" class="connection-text">Bağlı</span>
+            </div>
+        </div>
+        <div class="mod-layout">
+            <div class="mod-sidebar glass-panel">
+                <h3>Skorlar</h3>
+                <div class="score-controls">
+                    <div class="team-score">
+                        <h4 id="mod-t1-name">Takım 1</h4>
+                        <input type="number" id="mod-t1-score" value="0" onchange="updateManualScore()">
+                    </div>
+                    <div class="team-score">
+                        <h4 id="mod-t2-name">Takım 2</h4>
+                        <input type="number" id="mod-t2-score" value="0" onchange="updateManualScore()">
+                    </div>
+                </div>
+                <h3>Oyun Kontrolleri</h3>
+                <div class="game-nav">
+                    <button onclick="prevQuestion()">Önceki Soru</button>
+                    <button onclick="nextQuestion()">Sonraki Soru</button>
+                </div>
+                <div class="game-nav phase-nav">
+                    <button onclick="prevPhase()">&laquo; Önceki Etap</button>
+                    <button onclick="nextPhase()">Sonraki Etap &raquo;</button>
+                </div>
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 10px 0;">
+                <div class="game-nav" style="flex-direction: row; gap: 5px; justify-content: center;">
+                <button onclick="undoAction()" title="Geri Al" class="icon-btn icon-btn-50" style="border-radius: 8px; font-size: 1.4rem; background: #8A7650; border-color: #6d5d43; color: #fff;">
+                    <svg width="24" height="24" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M5.88468 17C7.32466 19.1128 9.75033 20.5 12.5 20.5C16.9183 20.5 20.5 16.9183 20.5 12.5C20.5 8.08172 16.9183 4.5 12.5 4.5C8.08172 4.5 4.5 8.08172 4.5 12.5V13.5" stroke-linecap="round"/>
+                        <path d="M7 11L4.5 13.5L2 11" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button onclick="redoAction()" title="İleri Al" class="icon-btn icon-btn-50" style="border-radius: 8px; font-size: 1.4rem; background: #8A7650; border-color: #6d5d43; color: #fff;">
+                    <svg width="24" height="24" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.2" style="transform: scaleX(-1);">
+                        <path d="M5.88468 17C7.32466 19.1128 9.75033 20.5 12.5 20.5C16.9183 20.5 20.5 16.9183 20.5 12.5C20.5 8.08172 16.9183 4.5 12.5 4.5C8.08172 4.5 4.5 8.08172 4.5 12.5V13.5" stroke-linecap="round"/>
+                        <path d="M7 11L4.5 13.5L2 11" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                </div>
+                <button id="end-game-btn" onclick="promptEndGame()" style="font-size: 1.2rem; background-color: #D53E0F; border-color: #a82e0a; width: 100%; color: #fff;">Yarışmayı Bitir</button>
+                <button onclick="showScreen('menu-screen')" style="font-size: 1.2rem; width: 100%; background: #8A7650; border-color: #6d5d43; color: #fff;">Ana Menü</button>
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 10px 0;">
+                <h3 style="font-size: 1.1rem; margin: 10px 0 8px 0;">Oda Yönetimi</h3>
+                <div class="game-nav" style="gap: 4px;">
+                    <button id="mod-kick-player-btn" onclick="kickPlayer()" style="background: #D53E0F; border-color: #a82e0a; padding: 7px 10px; height: 36px; font-size: 0.6rem; color: #fff;">Oyuncuyu At</button>
+                    <button onclick="leaveRoomAsModerator()" style="background: #8A7650; border-color: #6d5d43; padding: 7px 10px; height: 36px; font-size: 0.6rem; color: #fff;">Odadan Çık</button>
+                </div>
+            </div>
+
+            <div class="mod-main-panel glass-panel">
+                <div id="phase-header" style="text-align: center; margin-bottom: 20px; padding: 10px; border-bottom: 2px solid rgba(255,255,255,0.1);">
+                    <h3 style="font-family: 'Fraunces', serif; font-size: 2.5rem; margin: 0;" id="phase-label">Etap 1</h3>
+                </div>
+                <div id="mod-active-content">
+                    <!-- Aktif sorunun moderatör kontrolleri buraya gelecek -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CONTESTANT IN-GAME SCREEN -->
+    <main id="player-game-screen" class="screen hidden">
+        <div class="player-layout">
+            <div id="phase-header-player" style="text-align: center; margin-bottom: 20px; padding: 10px; border-bottom: 2px solid rgba(255,255,255,0.1);">
+                <h3 style="font-family: 'Fraunces', serif; font-size: 2.5rem; margin: 0;" id="phase-label-player">Etap 1</h3>
+            </div>
+            <div class="scoreboard glass-panel">
+                <div class="team t1">
+                    <div class="team-info">
+                        <span id="player-t1-name">Takım 1</span>
+                        <div id="player-t1-strikes" class="strikes-container"></div>
+                    </div>
+                    <span class="score-number" id="player-t1-score">0</span>
+                </div>
+                <div class="phase-display" id="player-phase-display">Etap Bekleniyor</div>
+                <div class="team t2">
+                    <span class="score-number" id="player-t2-score">0</span>
+                    <div class="team-info">
+                        <span id="player-t2-name">Takım 2</span>
+                        <div id="player-t2-strikes" class="strikes-container"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="player-active-content" class="player-content-area" style="display: flex; flex-direction: column; width: 100%;">
+                <div id="player-question-container" style="width: 100%;">
+                    <h1 class="glow-text" style="font-size: 4rem;">Oyun Başlıyor...</h1>
+                </div>
+                <div id="player-answers-wrapper" style="position: relative; width: 100%; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px;">
+                    <div id="giant-x" class="hidden">
+                        <svg width="1em" height="1em" viewBox="0 0 506.4 506.4" xmlns="http://www.w3.org/2000/svg">
+                            <circle style="fill:#DF5C4E;" cx="253.2" cy="253.2" r="249.2"/>
+                            <path style="fill:#F4EFEF;" d="M281.6,253.2l90.8-90.8c4.4-4.4,4.4-12,0-16.4l-11.2-11.2c-4.4-4.4-12-4.4-16.4,0L254,225.6
+                                    l-90.8-90.8c-4.4-4.4-12-4.4-16.4,0L135.6,146c-4.4,4.4-4.4,12,0,16.4l90.8,90.8L135.6,344c-4.4,4.4-4.4,12,0,16.4l11.2,11.6
+                                    c4.4,4.4,12,4.4,16.4,0l90.8-90.8l90.8,90.8c4.4,4.4,12,4.4,16.4,0l11.2-11.6c4.4-4.4,4.4-12,0-16.4L281.6,253.2z"/>
+                            <path d="M253.2,506.4C113.6,506.4,0,392.8,0,253.2S113.6,0,253.2,0s253.2,113.6,253.2,253.2S392.8,506.4,253.2,506.4z M253.2,8
+                                    C118,8,8,118,8,253.2s110,245.2,245.2,245.2s245.2-110,245.2-245.2S388.4,8,253.2,8z"/>
+                            <path d="M352.8,379.6c-4,0-8-1.6-11.2-4.4l-88-88l-88,88c-2.8,2.8-6.8,4.4-11.2,4.4c-4,0-8-1.6-11.2-4.4L132,364
+                                    c-2.8-2.8-4.4-6.8-4.4-11.2c0-4,1.6-8,4.4-11.2l88-88l-88-88c-2.8-2.8-4.4-6.8-4.4-11.2c0-4,1.6-8,4.4-11.2l11.2-11.2
+                                    c6-6,16.4-6,22,0l88,88l88-88c2.8-2.8,6.8-4.4,11.2-4.4l0,0c4,0,8,1.6,11.2,4.4l11.2,11.2c6,6,6,16,0,22l-88,88l88,88
+                                    c2.8,2.8,4.4,6.8,4.4,11.2c0,4-1.6,8-4.4,11.2l-11.2,11.2C360.8,378,357.2,379.6,352.8,379.6L352.8,379.6z M253.6,277.2
+                                    c1.2,0,2,0.4,2.8,1.2l90.8,90.8c1.6,1.6,3.2,2.4,5.6,2.4l0,0c2,0,4-0.8,5.6-2.4l11.6-11.6c1.6-1.6,2.4-3.2,2.4-5.6
+                                    c0-2-0.8-4-2.4-5.6l-90.8-90.8c-0.8-0.8-1.2-1.6-1.2-2.8s0.4-2,1.2-2.8l90.8-90.8c2.8-2.8,2.8-8,0-10.8l-11.2-11.2
+                                    c-1.6-1.6-3.2-2.4-5.6-2.4l0,0c-2,0-4,0.8-5.6,2.4L256.8,228c-1.6,1.6-4,1.6-5.6,0l-90.8-90.8c-2.8-2.8-8-2.8-10.8,0L138,148.4
+                                    c-1.6,1.6-2.4,3.2-2.4,5.6s0.8,4,2.4,5.6l90.8,90.8c1.6,1.6,1.6,4,0,5.6L138,346.8c-1.6,1.6-2.4,3.2-2.4,5.6c0,2,0.8,4,2.4,5.6
+                                    l11.6,11.6c2.8,2.8,8,2.8,10.8,0l90.8-90.8C251.6,277.6,252.4,277.2,253.6,277.2z"/>
+                        </svg>
+                    </div>
+                    <div id="player-answers-container" style="width: 100%; display: flex; justify-content: center; align-items: center;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- TOURNAMENT SELECTOR SCREEN (for replay in same room) -->
+    <main id="tournament-selector-screen" class="screen hidden">
+        <h2 class="section-title">Yeni Turnuva Seç</h2>
+        <div class="setup-box glass-panel">
+            <h3>Oynanacak Turnuvayı Seçiniz</h3>
+            <select id="replay-tourney-select" class="big-input"></select>
+            <button class="save-btn" onclick="confirmTournamentSelection()" style="width: 100%; font-size: 1.2rem; padding: 15px; margin-top: 20px;">Seçimi Onayla</button>
+            <button onclick="exitRoom()" style="margin-top: 10px; width: 100%; background: #8A7650; border-color: #6d5d43; color: #fff;">Odadan Çık</button>
+        </div>
+    </main>
+
+    <!-- WINNER SCREEN -->
+    <main id="winner-screen" class="screen hidden" style="display: flex; align-items: center; justify-content: center;">
+        <div class="glass-panel" style="text-align: center; padding: 100px; width: 80%; max-width: 800px; border: 2px solid var(--primary-color);">
+            <h1 id="winner-name" class="glow-text" style="font-size: 6rem; color: var(--primary-color); margin-bottom: 30px;">Kazanan Takım</h1>
+            <p id="winner-score" style="font-size: 4.5rem; font-weight: bold; margin: 0 0 40px 0; color: #fff;">0 Puan</p>
+
+            <div style="margin-top: 60px; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 20px 0 40px 0;">
+                    <span style="color: rgba(255,255,255,0.7); font-size: 1.1rem;">Oda Kodu:</span>
+                    <span id="winner-room-code" style="font-size: 1.5rem; font-weight: bold; font-family: 'Courier New', monospace;">...</span>
+                    <button onclick="copyGameRoomCode()" title="Kodu Kopyala" class="room-copy-btn icon-btn icon-btn-40">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M6 11C6 8.17157 6 6.75736 6.87868 5.87868C7.75736 5 9.17157 5 12 5H15C17.8284 5 19.2426 5 20.1213 5.87868C21 6.75736 21 8.17157 21 11V16C21 18.8284 21 20.2426 20.1213 21.1213C19.2426 22 17.8284 22 15 22H12C9.17157 22 7.75736 22 6.87868 21.1213C6 20.2426 6 18.8284 6 16V11Z"/>
+                            <path d="M6 19C4.34315 19 3 17.6569 3 16V10C3 6.22876 3 4.34315 4.17157 3.17157C5.34315 2 7.22876 2 11 2H15C16.6569 2 18 3.34315 18 5"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Moderator actions -->
+                <div id="winner-moderator-actions" style="display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 30px;">
+                    <div id="player-ready-indicator" style="display: none; padding: 10px 24px; border-radius: 8px; background: rgba(16,185,129,0.2); border: 1px solid #10b981; color: #10b981; font-size: 1rem;">
+                        Oyuncu yeniden oynamaya hazır!
+                    </div>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
+                        <button onclick="playAnotherRound()" class="save-btn" style="font-size: 1.1rem; padding: 15px 30px;">Başka Bir Turnuva Oyna</button>
+                        <button onclick="showScreen('menu-screen')" style="background: #8A7650; border-color: #6d5d43; color: #fff; font-size: 1.1rem; padding: 15px 30px; border-radius: 8px; cursor: pointer; transition: all 0.2s;">Ana Menü</button>
+                    </div>
+                </div>
+
+                <!-- Player actions -->
+                <div id="winner-player-actions" style="display: none; flex-direction: column; align-items: center; gap: 15px; margin-top: 30px;">
+                    <button id="player-rematch-btn" onclick="togglePlayerReady()" data-ready="false" style="background: var(--correct-color); border-color: #1a7a6e; color: #fff; font-size: 1.1rem; padding: 15px 30px; border-radius: 8px; cursor: pointer; transition: all 0.2s;">Tekrar Oyna</button>
+                    <button onclick="showScreen('menu-screen')" style="background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); color: #fff; font-size: 1.1rem; padding: 15px 30px; border-radius: 8px; cursor: pointer; transition: all 0.2s; width: 100%; max-width: 250px;">Ana Menü</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- END GAME MODAL -->
+    <div id="end-game-modal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+        <div class="glass-panel" style="padding: 50px; text-align: center; border: 2px solid #D53E0F;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 40px; color: #fff;">Yarışmayı Bitirmek İstediğinize Emin Misiniz?</h2>
+            <div style="display: flex; gap: 30px; justify-content: center;">
+                <button onclick="confirmEndGame()" style="background-color: #D53E0F; border-color: #a82e0a; font-size: 1.5rem; padding: 15px 40px; color: #fff;">Evet, Bitir</button>
+                <button onclick="closeEndGameModal()" style="font-size: 1.5rem; padding: 15px 40px;">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PHASE TRANSITION OVERLAY -->
+    <div id="phase-transition-overlay">
+        <div class="phase-name" id="phase-name-display"></div>
+        <div class="phase-subtitle">Hazırlanın...</div>
+    </div>
+
+    <div id="answer-team-popup" class="team-picker-popup hidden" onclick="event.stopPropagation()">
+        <div class="team-picker-title">Cevabı kim bildi?</div>
+        <button id="team-picker-team1" class="team-picker-btn team1" onclick="pickAnswerTeam(1)">Takım 1</button>
+        <button id="team-picker-team2" class="team-picker-btn team2" onclick="pickAnswerTeam(2)">Takım 2</button>
+        <button class="team-picker-btn neutral" onclick="pickAnswerTeam(0)">Seçilmedi</button>
+    </div>
+
+    <!-- SOUNDS -->
+    <audio id="sound-correct" src="correct_answer.mp3" preload="auto"></audio>
+    <audio id="sound-wrong" src="wrong_answer.mp3" preload="auto"></audio>
+    <audio id="sound-champion" src="sampiyon.mp3" preload="auto"></audio>
+    <audio id="sound-intermission" src="intermission.mp3" preload="auto"></audio>
+
+    <script src="question_bank.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1124 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+/* =========================================================
+   DESIGN TOKENS — Warm Editorial Dark
+   ========================================================= */
+:root {
+    /* Backgrounds */
+    --bg:        #FFEDCE;
+    --surface:   #ffffff;
+    --surface-2: #f5edd8;
+    --surface-3: #e8e4d0;
+
+    /* Borders */
+    --border:       #d4d0c4;
+    --border-light: #e4e0d0;
+
+    /* Teams */
+    --team1:       #003049;
+    --team1-light: #003d66;
+    --team2:       #D62828;
+    --team2-light: #b32020;
+
+    /* Semantic */
+    --correct:  #D62828;
+    --wrong:    #D62828;
+    --warning:  #d4a450;
+
+    /* Legacy aliases used throughout app.js */
+    --primary-color:  var(--team1);
+    --primary-hover:  var(--team1-light);
+    --correct-color:  var(--correct);
+    --wrong-color:    var(--wrong);
+    --panel-bg:       var(--surface);
+    --border-color:   var(--border);
+    --text-color:     var(--text);
+    --glow-color:     transparent;
+    --bg-color:       var(--bg);
+    --success:        var(--correct);
+    --error:          var(--wrong);
+    --text-secondary: var(--text-muted);
+    --team1-primary:  var(--team1);
+    --team2-primary:  var(--team2);
+}
+
+/* =========================================================
+   RESET & BASE
+   ========================================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* =========================================================
+   HEADER (fixed bottom bar — Ana Menü only)
+   ========================================================= */
+header {
+    position: fixed;
+    top: 30px;
+    left: 0;
+    z-index: 1000;
+    padding: 10px 5%;
+}
+
+header button {
+    white-space: nowrap;
+    min-width: 75px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+}
+
+body:has(#mod-game-screen:not(.hidden)) header,
+body:has(#player-game-screen:not(.hidden)) header {
+    display: none !important;
+}
+
+
+header:has(> #top-nav.hidden) { display: none; }
+
+/* =========================================================
+   TYPOGRAPHY
+   ========================================================= */
+.glow-text {
+    color: var(--text);
+    text-shadow: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2.4rem;
+    margin-bottom: 2rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    color: var(--text);
+    text-shadow: none;
+}
+
+h2, h3 {
+    margin-bottom: 1rem;
+    color: var(--text);
+    text-shadow: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+}
+
+h3 {
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+button {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-light);
+    padding: 11px 18px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    box-shadow: none;
+    transform: none;
+}
+
+button:active {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: var(--accent-text);
+    transform: none;
+}
+
+button:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+.menu-btn {
+    display: block;
+    width: 100%;
+    padding: 1.2rem;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.mod-btn {
+    border-color: var(--team1);
+    color: var(--team1-light);
+}
+.mod-btn:hover {
+    background: var(--team1);
+    border-color: var(--team1);
+    color: #FFEDCE;
+}
+
+.player-btn {
+    border-color: var(--team2);
+    color: var(--team2-light);
+    background: transparent;
+}
+
+.player-btn:hover {
+    background: var(--team2);
+    border-color: var(--team2);
+    color: #FFEDCE !important;
+}
+
+/* Primary / CTA */
+.save-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 14px;
+    width: 100%;
+    margin-top: 12px;
+}
+.save-btn:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: var(--accent-text);
+    box-shadow: none;
+}
+
+/* =========================================================
+   PANELS
+   ========================================================= */
+.glass-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* =========================================================
+   INPUTS
+   ========================================================= */
+input[type="text"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 11px 12px;
+    margin: 7px 0;
+    background: var(--surface-2);
+    border: 1px solid var(--border-light);
+    color: var(--text);
+    border-radius: 3px;
+    font-size: 0.95rem;
+    transition: border-color 0.18s;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: none;
+}
+
+.big-input {
+    font-size: 1.15rem !important;
+    padding: 14px !important;
+}
+
+/* =========================================================
+   LAYOUT UTILITIES
+   ========================================================= */
+.hidden { display: none !important; }
+
+.screen {
+    flex: 1;
+    padding: 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    animation: fadeIn 0.35s ease-out;
+    display: flex;
+    flex-direction: column;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-out {
+    opacity: 0 !important;
+    transform: scale(0.99) !important;
+}
+
+#mod-active-content,
+#player-active-content,
+#player-phase-display {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#menu-screen,
+#mod-setup-screen,
+#player-setup-screen {
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.menu-container,
+.setup-box {
+    width: 100%;
+    max-width: 480px;
+    padding: 2.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 2rem auto;
+}
+
+/* =========================================================
+   STATUS TAGS
+   ========================================================= */
+.status-waiting   { color: var(--warning); font-weight: 600; }
+.status-connected { color: var(--correct); font-weight: 600; }
+
+#room-code {
+    font-size: 4rem;
+    letter-spacing: 10px;
+    margin: 1.2rem 0;
+    font-family: 'Courier New', monospace;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* =========================================================
+   TOURNAMENT CREATOR
+   ========================================================= */
+.phase-section {
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0 3px 3px 0;
+}
+
+.question-block {
+    background: var(--surface-2);
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+}
+
+#create-screen .question-block {
+    background: #FFEDCE;
+}
+
+.answer-row { display: flex; gap: 12px; }
+.answer-row input[type="text"]   { flex: 4; }
+.answer-row input[type="number"] {
+    flex: 1;
+    text-align: center;
+    font-weight: 700;
+    pointer-events: none;
+    background: var(--surface-3);
+}
+
+#create-screen .answer-row input[type="text"],
+#create-screen .answer-row input[type="number"],
+#create-screen input[type="text"],
+#create-screen input[type="number"] {
+    background: #fff;
+}
+
+#create-screen .answer-row input[type="number"] {
+    pointer-events: auto;
+}
+
+/* =========================================================
+   TOURNAMENT MANAGER
+   ========================================================= */
+#tourney-list .tourney-item {
+    background: var(--surface-2);
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#tourney-list .tourney-item input {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 3px;
+    font-size: 0.95rem;
+    min-width: 180px;
+    flex: 1;
+}
+
+#tourney-list button.del-btn {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+}
+#tourney-list button.del-btn:hover {
+    background: var(--team1-light);
+    border-color: var(--team1-light);
+    box-shadow: none;
+    color: #fff;
+}
+
+/* =========================================================
+   IN-GAME — MODERATOR LAYOUT
+   ========================================================= */
+#mod-game-screen,
+#player-game-screen {
+    max-width: 100% !important;
+    padding: 0 0 0 !important;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#player-game-screen {
+    padding-top: 1.5rem !important;
+}
+
+.mod-layout {
+    display: flex;
+    gap: 0;
+    height: 100%;
+}
+
+.mod-sidebar {
+    width: 290px;
+    min-width: 290px;
+    padding: 1.5rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    overflow-y: auto;
+}
+
+.mod-main-panel {
+    flex: 1;
+    padding: 2rem 2.5rem;
+    overflow-y: auto;
+    background: var(--bg);
+}
+
+.score-controls { display: flex; gap: 10px; }
+.team-score     { flex: 1; text-align: center; }
+.team-score h4  {
+    font-size: 0.72rem;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+}
+.team-score input {
+    font-size: 1.8rem;
+    text-align: center;
+    font-weight: 900;
+    padding: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-light);
+}
+
+.game-nav { display: flex; gap: 7px; }
+.game-nav button {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    background: #FFFD8F;
+    border: 2px solid #e0e070;
+    color: #1a1a18;
+    border-radius: 3px;
+}
+.game-nav.phase-nav { margin-top: 3px; }
+.game-nav.phase-nav button {
+    padding: 7px 3px;
+    font-size: 0.62rem;
+    background: #99BC85;
+    border: 2px solid #7a9965;
+    color: #1a1a18;
+    border-radius: 3px;
+}
+
+/* =========================================================
+   IN-GAME — PLAYER SCREEN
+   ========================================================= */
+
+.player-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 1rem 3rem;
+    margin: 1rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+.scoreboard .t1 {
+    color: var(--team1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-right: 6%;
+}
+.scoreboard .t2 {
+    color: var(--team2);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-left: 6%;
+}
+
+.scoreboard .score-number {
+    font-size: 2.6rem;
+    padding: 4px 14px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-light);
+    box-shadow: none;
+    text-shadow: none;
+    min-width: 80px;
+    text-align: center;
+}
+
+.scoreboard .phase-display {
+    font-size: 1rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.team-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+    gap: 10px;
+}
+.t2 .team-info { flex-direction: row-reverse; }
+
+.strikes-container {
+    display: flex;
+    gap: 5px;
+    height: 26px;
+    align-items: center;
+}
+
+.player-content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2.5rem 2.5rem;
+    text-align: center;
+    position: relative;
+}
+
+/* =========================================================
+   GIANT X
+   ========================================================= */
+#giant-x {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.1);
+    font-size: 30rem;
+    color: var(--wrong);
+    text-shadow: none;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+}
+#giant-x.show-x {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+.strike-icon {
+    font-size: 1.6rem;
+    color: var(--wrong);
+    text-shadow: none;
+}
+
+/* =========================================================
+   PLAYER — QUESTION TEXT
+   ========================================================= */
+.player-question {
+    font-size: 2.8rem;
+    margin-bottom: 3rem;
+    margin-left: auto;
+    margin-right: auto;
+    color: var(--text);
+    text-shadow: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    line-height: 1.35;
+    max-width: 65%;
+    text-align: center;
+}
+
+/* =========================================================
+   PHASE 1 & 4 — ANSWER GRID
+   ========================================================= */
+.answers-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    max-width: 1100px;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.answer-box {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 3px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    font-weight: 700;
+    position: relative;
+    overflow: hidden;
+    box-shadow: none;
+    transition: background 0.35s ease, border-color 0.35s ease, opacity 0.35s ease;
+}
+
+.answer-box .index {
+    position: absolute;
+    left: 18px;
+    color: var(--text-dim);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.answer-box .text {
+    width: 100%;
+    text-align: center;
+    font-weight: 600;
+    text-shadow: none;
+    transition: opacity 0.4s ease;
+    padding: 0 100px;
+}
+
+.answer-box .points {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    width: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-shadow: none;
+    transition: opacity 0.4s ease;
+}
+
+/* Team-assigned revealed states */
+.answer-box.team1 {
+    background: rgba(0, 48, 73, 0.18);
+    border-color: var(--team1);
+}
+.answer-box.team2 {
+    background: rgba(214, 40, 40, 0.18);
+    border-color: var(--team2);
+}
+.answer-box.team1 .points { background: var(--team1); color: #fff; }
+.answer-box.team2 .points { background: var(--team2); color: #fff; }
+
+.answer-box.neutral {
+    background: var(--surface-2);
+    border-color: var(--border-light);
+}
+.answer-box.neutral .points {
+    background: var(--surface-3);
+    color: var(--text-muted);
+}
+
+.answer-box.hidden-answer .text,
+.answer-box.hidden-answer .points {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+/* =========================================================
+   PHASE 2 — GUESS ANSWER
+   ========================================================= */
+.phase2-answer {
+    font-size: 4.5rem;
+    font-weight: 400;
+    color: #99BC85;
+    margin-top: 2rem;
+    text-transform: uppercase;
+    text-shadow: none;
+    font-family: 'Montserrat', sans-serif;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: scale(1);
+    opacity: 1;
+    letter-spacing: 4px;
+}
+.phase2-hidden {
+    transform: scale(0.85);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* =========================================================
+   PHASE 3 — WORD BOXES
+   ========================================================= */
+.word-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 2.5rem;
+}
+
+.letter-box {
+    width: 64px;
+    height: 82px;
+    background: #ffffff;
+    border: 2px solid #1a1a18;
+    color: var(--text);
+    font-size: 3.2rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    text-transform: uppercase;
+    box-shadow: none;
+    transition: all 0.35s ease;
+}
+
+.letter-box.hidden-letter {
+    background: #e8e8e0;
+    border-color: #1a1a18;
+    color: transparent;
+}
+
+.letter-box.space {
+    background: transparent;
+    border: none;
+}
+
+.phase3-points {
+    margin-top: 2.5rem;
+    font-size: 1.8rem;
+    color: var(--text);
+    background: var(--surface-2);
+    padding: 11px 26px;
+    border-radius: 3px;
+    border: 1px solid var(--border-light);
+    box-shadow: none;
+}
+.phase3-points b {
+    color: var(--accent);
+    text-shadow: none;
+}
+
+/* =========================================================
+   MODERATOR — ACTION BUTTONS (answers)
+   ========================================================= */
+.mod-action-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 16px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.mod-action-btn {
+    padding: 14px 16px;
+    font-size: 1.15rem;
+    background: var(--surface-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border-light);
+    word-wrap: break-word;
+    white-space: normal;
+    text-align: left;
+    border-radius: 3px;
+    transition: background 0.15s, border-color 0.15s;
+}
+.mod-action-btn:hover {
+    background: var(--surface-3);
+    border-color: var(--accent);
+    transform: none;
+    box-shadow: none;
+}
+.mod-action-btn.revealed {
+    background: var(--team1);
+    border-color: var(--team1);
+    opacity: 0.9;
+}
+.mod-action-btn .answer-points {
+    color: var(--accent);
+    font-weight: 900;
+    white-space: nowrap;
+    margin-left: 12px;
+}
+.mod-action-btn.revealed .answer-points { color: rgba(255,255,255,0.9); }
+
+.mod-action-btn.revealed.team1 {
+    background: rgba(0, 48, 73, 0.4);
+    border-color: var(--team1);
+}
+.mod-action-btn.revealed.team2 {
+    background: rgba(214, 40, 40, 0.4);
+    border-color: var(--team2);
+}
+.mod-action-btn.revealed.team1 .answer-points,
+.mod-action-btn.revealed.team2 .answer-points { color: #fff; }
+
+/* =========================================================
+   MODERATOR — TEAM PICKER POPUP
+   ========================================================= */
+.team-picker-popup {
+    position: fixed;
+    z-index: 1500;
+    min-width: 200px;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.team-picker-title {
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+.team-picker-btn {
+    width: 100%;
+    border-width: 1px;
+    font-size: 0.78rem;
+    padding: 9px 12px;
+}
+.team-picker-btn.team1  { border-color: var(--team1); color: var(--team1-light); }
+.team-picker-btn.team2  { border-color: var(--team2); color: var(--team2-light); }
+.team-picker-btn.neutral { border-color: var(--border-light); color: var(--text-muted); }
+
+/* =========================================================
+   MODERATOR — AWARD BUTTONS (Bildi / Yanlış)
+   ========================================================= */
+.mod-award-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+.mod-award-btns button {
+    flex: 1;
+    min-height: 45px;
+    padding: 10px;
+    background: var(--team2);
+    border-color: var(--team2);
+    color: #fff;
+    font-size: 0.95rem;
+    border-radius: 3px;
+}
+.mod-award-btns button:hover {
+    background: var(--team2-light);
+    border-color: var(--team2-light);
+    color: #fff;
+    box-shadow: none;
+}
+.mod-award-btns button.t1-btn {
+    background: var(--team1);
+    border-color: var(--team1);
+    color: #fff;
+}
+.mod-award-btns button.t1-btn:hover {
+    background: var(--team1-light);
+    border-color: var(--team1-light);
+    color: #fff;
+    box-shadow: none;
+}
+
+.mod-strike-display {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+.mod-strike-display > div {
+    flex: 1;
+    text-align: center;
+}
+
+/* =========================================================
+   MODERATOR — SVG ICON STYLING
+   ========================================================= */
+button svg {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+#mod-sidebar button svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* =========================================================
+   PHASE TRANSITION OVERLAY
+   ========================================================= */
+#phase-transition-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(248, 248, 246, 0.98);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#phase-transition-overlay.show {
+    display: flex;
+    animation: fadeIn 0.4s ease-out;
+}
+
+#phase-transition-overlay .phase-name {
+    font-size: 5rem;
+    font-weight: 400;
+    font-family: 'Montserrat', sans-serif;
+    color: var(--accent);
+    text-shadow: none;
+    text-align: center;
+    animation: pulse 1.3s ease-in-out infinite;
+}
+
+#phase-transition-overlay .phase-subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    letter-spacing: 8px;
+    text-transform: uppercase;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1;   transform: scale(1); }
+    50%       { opacity: 0.7; transform: scale(1.04); }
+}
+
+/* =========================================================
+   ROOM INFO HEADER (Mod game screen)
+   ========================================================= */
+.room-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    gap: 20px;
+}
+
+.room-info-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.room-code-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.room-code-display {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+}
+
+.room-copy-btn {
+    background: transparent;
+    border: 1px solid var(--border-light);
+    color: var(--text-muted);
+    border-radius: 3px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.18s, color 0.18s;
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 0;
+}
+.room-copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: transparent;
+    transform: none;
+    box-shadow: none;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.status-dot.connected    { background: var(--correct); }
+.status-dot.disconnected { background: var(--wrong); animation: blink 1.5s infinite; }
+
+.connection-text {
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.72rem;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.35; }
+}
+
+/* =========================================================
+   LOBBY
+   ========================================================= */
+.lobby-member {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    margin-bottom: 7px;
+    font-size: 0.95rem;
+}
+.lobby-member:last-child { margin-bottom: 0; }
+
+/* =========================================================
+   TOURNAMENT SELECTOR (replay screen)
+   ========================================================= */
+#tournament-selector-screen .setup-box { max-width: 580px; margin: 0 auto; }
+#tournament-selector-screen select     { margin-bottom: 10px; }
+
+/* =========================================================
+   UTILITY CLASSES (Icons & Buttons)
+   ========================================================= */
+.icon-btn {
+    flex: none !important;
+    display: inline-flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+}
+.icon-btn-50 {
+    width: 50px !important;
+    height: 50px !important;
+}
+.icon-btn-50 svg { width: 24px !important; height: 24px !important; display: block; }
+
+.icon-btn-40 {
+    width: 40px !important;
+    height: 40px !important;
+}
+.icon-btn-40 svg { width: 20px !important; height: 20px !important; display: block; }
+
+/* Nullify generic margin-right inheritance on icon-only buttons */
+.icon-btn svg,
+.del-btn svg {
+    margin: 0 !important;
+}
+
